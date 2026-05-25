@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Finance Calc</title>
+</head>
+<body class="bg-gray-100 p-8">
+    <div class="max-w-2xl mx-auto bg-white p-6 rounded-lg shadow-md">
+        <h1 class="text-2xl font-bold mb-6">Financial Calculator</h1>
+        
+        <div class="mb-8 p-4 border rounded">
+            <h2 class="font-bold mb-2">Compound Interest</h2>
+            <input id="p" type="number" placeholder="Principal" class="block w-full border p-2 mb-2">
+            <input id="r" type="number" placeholder="Annual Rate (%)" class="block w-full border p-2 mb-2">
+            <input id="t" type="number" placeholder="Years" class="block w-full border p-2 mb-2">
+            <button onclick="calcInterest()" class="bg-blue-500 text-white p-2 rounded">Calculate Interest</button>
+            <p id="resInt" class="mt-2 font-semibold"></p>
+        </div>
+
+        <div class="p-4 border rounded">
+            <h2 class="font-bold mb-2">Tax (New Regime FY 26-27)</h2>
+            <input id="income" type="number" placeholder="Annual Income" class="block w-full border p-2 mb-2">
+            <button onclick="calcTax()" class="bg-green-500 text-white p-2 rounded">Calculate Tax</button>
+            <p id="resTax" class="mt-2 font-semibold"></p>
+        </div>
+    </div>
+
+    <script>
+        function calcInterest() {
+            const P = parseFloat(document.getElementById('p').value);
+            const r = parseFloat(document.getElementById('r').value) / 100;
+            const t = parseFloat(document.getElementById('t').value);
+            const A = P * Math.pow((1 + r), t);
+            document.getElementById('resInt').innerText = "Total Amount: ₹" + A.toFixed(2);
+        }
+
+        function calcTax() {
+            let income = parseFloat(document.getElementById('income').value);
+            let tax = 0;
+            // Simplified slab calculation logic
+            const slabs = [
+                { limit: 400000, rate: 0 },
+                { limit: 800000, rate: 0.05 },
+                { limit: 1200000, rate: 0.10 },
+                { limit: 1600000, rate: 0.15 },
+                { limit: 2000000, rate: 0.20 },
+                { limit: 2400000, rate: 0.25 },
+                { limit: Infinity, rate: 0.30 }
+            ];
+
+            let prevLimit = 0;
+            for (let i = 0; i < slabs.length; i++) {
+                if (income > prevLimit) {
+                    let taxable = Math.min(income, slabs[i].limit) - prevLimit;
+                    tax += taxable * slabs[i].rate;
+                    prevLimit = slabs[i].limit;
+                }
+            }
+            const finalTax = tax * 1.04; // Adding 4% cess
+            document.getElementById('resTax').innerText = "Total Tax (inc. cess): ₹" + finalTax.toFixed(2);
+        }
+    </script>
+</body>
+</html>
